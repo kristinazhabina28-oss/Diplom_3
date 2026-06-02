@@ -25,7 +25,7 @@ class FeedPage(BasePage):
 
     @allure.step("Получить номера заказов в работе")
     def get_in_progress_numbers(self):
-        elements = self.driver.find_elements(*FeedLocators.IN_PROGRESS_NUMBERS)
+        elements = self.driver.find_elements(*FeedLocators.IN_WORK_ORDER_NUMBER_ITEMS)
         numbers = []
         for e in elements:
             text = e.text.strip().lstrip("#")

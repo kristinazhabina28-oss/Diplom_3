@@ -8,19 +8,19 @@ class MainLocators:
     ACCOUNT_LINK = (By.XPATH, "//header//a[contains(.,'Личный Кабинет')]")
 
     # Заголовок страницы конструктора
-    CONSTRUCTOR_HEADER = (By.XPATH, "//h1[contains(text(),'Соберите бургер')]")
+    BURGER_BUILDER_TITLE = (By.XPATH, "//h1[contains(text(),'Соберите бургер')]")
 
     # Карточка ингредиента по подписи (передаётся через .format(name))
-    INGREDIENT_CARD = (By.XPATH, "//a[contains(@href,'/ingredient/')][.//p[text()='{}']]")
+    INGREDIENT_CARD_BY_NAME = (By.XPATH, "//a[contains(@href,'/ingredient/')][.//p[text()='{}']]")
     # Счётчик внутри карточки ингредиента
-    INGREDIENT_COUNTER = (By.XPATH,"//a[contains(@href,'/ingredient/')][.//p[text()='{}']]//p[contains(@class,'counter__num')]",)
+    INGREDIENT_COUNTER_BY_NAME = (By.XPATH,"//a[contains(@href,'/ingredient/')][.//p[text()='{}']]//p[contains(@class,'counter__num')]",)
 
     # Зона сборки бургера (целевой контейнер для drag&drop)
-    CONSTRUCTOR_DROP_TARGET = (By.XPATH, "//section[contains(@class,'BurgerConstructor')]")
+    BURGER_DROP_AREA = (By.XPATH, "//section[contains(@class,'BurgerConstructor')]")
 
     # Модальное окно деталей ингредиента
     MODAL = (By.XPATH, "//div[contains(@class,'Modal_modal__container')]")
-    MODAL_TITLE = (By.XPATH, "//*[contains(text(),'Детали ингредиента')]")
+    INGREDIENT_DETAILS_TITLE = (By.XPATH, "//*[contains(text(),'Детали ингредиента')]")
     MODAL_CLOSE_BUTTON = (By.XPATH, "//button[contains(@class,'Modal_modal__close')]")
 
     # Оформление заказа

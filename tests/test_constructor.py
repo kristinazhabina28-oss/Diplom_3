@@ -7,42 +7,42 @@ from pages.feed_page import FeedPage
 @allure.feature("Основная функциональность")
 class TestConstructor:
     @allure.title("Клик по «Конструктор» открывает страницу конструктора")
-    def test_click_constructor_opens_constructor(self, main_page):
-        main_page.go_to_feed()
-        main_page.wait_url_contains("/feed")
+    def test_header_constructor_link_returns_to_builder(self, constructor_page):
+        constructor_page.open_order_feed_from_header()
+        constructor_page.wait_url_contains("/feed")
 
-        main_page.go_to_constructor()
+        constructor_page.open_constructor_from_header()
 
-        assert main_page.is_constructor_open()
+        assert constructor_page.is_constructor_open()
 
     @allure.title("Клик по «Лента Заказов» открывает ленту заказов")
-    def test_click_feed_opens_order_feed(self, main_page):
-        main_page.go_to_feed()
-        main_page.wait_url_contains("/feed")
+    def test_click_feed_opens_order_feed(self, constructor_page):
+        constructor_page.open_order_feed_from_header()
+        constructor_page.wait_url_contains("/feed")
 
-        feed_page = FeedPage(main_page.driver)
+        feed_page = FeedPage(constructor_page.driver)
         assert feed_page.is_feed_open()
 
     @allure.title("Клик по ингредиенту открывает модальное окно с деталями")
-    def test_click_ingredient_opens_modal(self, main_page):
-        main_page.click_ingredient(data.BUN_NAME)
+    def test_click_ingredient_opens_modal(self, constructor_page):
+        constructor_page.open_ingredient_card(data.BUN_NAME)
 
-        assert main_page.is_modal_open()
+        assert constructor_page.is_ingredient_popup_visible()
 
     @allure.title("Модальное окно закрывается кликом по крестику")
-    def test_modal_closes_on_cross_click(self, main_page):
-        main_page.click_ingredient(data.BUN_NAME)
-        assert main_page.is_modal_open()
+    def test_modal_closes_on_cross_click(self, constructor_page):
+        constructor_page.open_ingredient_card(data.BUN_NAME)
+        assert constructor_page.is_ingredient_popup_visible()
 
-        main_page.close_modal()
+        constructor_page.close_ingredient_popup()
 
-        assert main_page.wait_modal_closed()
+        assert constructor_page.wait_modal_closed()
 
     @allure.title("При добавлении ингредиента счётчик увеличивается")
-    def test_ingredient_counter_increases(self, main_page):
-        assert main_page.get_ingredient_counter(data.FILLING_NAME) == 0
+    def test_filling_counter_changes_after_drag_to_constructor(self, constructor_page):
+        assert constructor_page.get_ingredient_counter(data.FILLING_NAME) == 0
 
-        main_page.add_ingredient_to_order(data.FILLING_NAME)
+        constructor_page.drag_ingredient_to_burger(data.FILLING_NAME)
 
-        main_page.wait_counter_equals(data.FILLING_NAME, 1)
-        assert main_page.get_ingredient_counter(data.FILLING_NAME) == 1
+        constructor_page.wait_counter_equals(data.FILLING_NAME, 1)
+        assert constructor_page.get_ingredient_counter(data.FILLING_NAME) == 1

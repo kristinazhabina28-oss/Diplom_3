@@ -10,44 +10,44 @@ from utils.drag_and_drop import drag_and_drop
 
 class MainPage(BasePage):
     @allure.step("Открыть главную страницу")
-    def open_main(self):
+    def open_constructor_page(self):
         self.open(data.MAIN_URL)
 
     @allure.step("Кликнуть по разделу «Конструктор»")
-    def go_to_constructor(self):
+    def open_constructor_from_header(self):
         self.click(MainLocators.CONSTRUCTOR_LINK)
 
     @allure.step("Кликнуть по разделу «Лента Заказов»")
-    def go_to_feed(self):
+    def open_order_feed_from_header(self):
         self.click(MainLocators.ORDER_FEED_LINK)
 
     @allure.step("Проверить, что открыта страница конструктора")
     def is_constructor_open(self):
-        return self.is_visible(MainLocators.CONSTRUCTOR_HEADER)
+        return self.is_visible(MainLocators.BURGER_BUILDER_TITLE)
 
     def _ingredient_locator(self, name):
-        by, value = MainLocators.INGREDIENT_CARD
+        by, value = MainLocators.INGREDIENT_CARD_BY_NAME
         return (by, value.format(name))
 
     def _counter_locator(self, name):
-        by, value = MainLocators.INGREDIENT_COUNTER
+        by, value = MainLocators.INGREDIENT_COUNTER_BY_NAME
         return (by, value.format(name))
 
     @allure.step("Кликнуть по ингредиенту «{name}»")
-    def click_ingredient(self, name):
+    def open_ingredient_card(self, name):
         self.click(self._ingredient_locator(name))
 
     @allure.step("Проверить, что открыто модальное окно ингредиента")
-    def is_modal_open(self):
-        return self.is_visible(MainLocators.MODAL_TITLE)
+    def is_ingredient_popup_visible(self):
+        return self.is_visible(MainLocators.INGREDIENT_DETAILS_TITLE)
 
     @allure.step("Закрыть модальное окно по крестику")
-    def close_modal(self):
+    def close_ingredient_popup(self):
         self.click(MainLocators.MODAL_CLOSE_BUTTON)
 
     @allure.step("Дождаться закрытия модального окна")
     def wait_modal_closed(self):
-        return self.wait_invisible(MainLocators.MODAL_TITLE)
+        return self.wait_invisible(MainLocators.INGREDIENT_DETAILS_TITLE)
 
     @allure.step("Получить значение счётчика ингредиента «{name}»")
     def get_ingredient_counter(self, name):
@@ -58,18 +58,18 @@ class MainPage(BasePage):
         return int(text) if text.isdigit() else 0
 
     @allure.step("Добавить ингредиент «{name}» в заказ")
-    def add_ingredient_to_order(self, name):
+    def drag_ingredient_to_burger(self, name):
         source = self.find_visible(self._ingredient_locator(name))
-        target = self.find_present(MainLocators.CONSTRUCTOR_DROP_TARGET)
+        target = self.find_present(MainLocators.BURGER_DROP_AREA)
         self.scroll_to_element(source)
         drag_and_drop(self.driver, source, target)
 
     @allure.step("Собрать бургер из булки и начинки")
-    def create_order(self):
-        self.add_ingredient_to_order(data.BUN_NAME)
-        self.add_ingredient_to_order(data.FILLING_NAME)
+    def submit_simple_burger_order(self, bun_name=data.BUN_NAME, filling_name=data.FILLING_NAME):
+        self.drag_ingredient_to_burger(bun_name)
+        self.drag_ingredient_to_burger(filling_name)
         self.place_order()
-        number = self.get_order_number()
+        number = self.read_order_number_from_popup1()
         self.close_order_modal()
         return number
 
@@ -87,7 +87,7 @@ class MainPage(BasePage):
         self.click(MainLocators.PLACE_ORDER_BUTTON)
 
     @allure.step("Получить номер созданного заказа")
-    def get_order_number(self):
+    def read_order_number_from_popup1(self):
         element = self.wait.until(
             EC.visibility_of_element_located(MainLocators.ORDER_NUMBER)
         )
