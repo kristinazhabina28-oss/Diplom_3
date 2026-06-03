@@ -25,7 +25,7 @@ class FeedPage(BasePage):
 
     @allure.step("Получить номера заказов в работе")
     def get_in_progress_numbers(self):
-        elements = self.driver.find_elements(*FeedLocators.IN_WORK_ORDER_NUMBER_ITEMS)
+        elements = self.find_all_now(FeedLocators.IN_WORK_ORDER_NUMBER_ITEMS)
         numbers = []
         for e in elements:
             text = e.text.strip().lstrip("#")
@@ -35,17 +35,13 @@ class FeedPage(BasePage):
 
     @allure.step("Дождаться увеличения счётчика «Выполнено за всё время»")
     def wait_total_increase(self, previous):
-        self.wait.until(
-            lambda d: int(d.find_element(*FeedLocators.TOTAL_COUNTER).text) > previous
-        )
+        self.wait_element_text_int_greater_than(FeedLocators.TOTAL_COUNTER, previous)
 
     @allure.step("Дождаться увеличения счётчика «Выполнено за сегодня»")
     def wait_today_increase(self, previous):
-        self.wait.until(
-            lambda d: int(d.find_element(*FeedLocators.TODAY_COUNTER).text) > previous
-        )
+        self.wait_element_text_int_greater_than(FeedLocators.TODAY_COUNTER, previous)
 
     @allure.step("Дождаться появления номера заказа {number} в работе")
     def wait_order_in_progress(self, number):
         number = int(str(number).strip().lstrip("#"))
-        self.wait.until(lambda d: number in self.get_in_progress_numbers())
+        self.wait_until(lambda: number in self.get_in_progress_numbers())

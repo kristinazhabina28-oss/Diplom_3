@@ -7,7 +7,7 @@ from pages.feed_page import FeedPage
 class TestOrderFeed:
     @allure.title("Счётчик «Выполнено за всё время» увеличивается после заказа")
     def test_total_completed_orders_metric_updates_after_order(self, authorized_constructor_page):
-        feed_page = FeedPage(authorized_constructor_page.driver)
+        feed_page = authorized_constructor_page.create_page(FeedPage)
         feed_page.open_feed()
         total_before = feed_page.get_total_orders()
 
@@ -20,7 +20,7 @@ class TestOrderFeed:
 
     @allure.title("Счётчик «Выполнено за сегодня» увеличивается после заказа")
     def test_today_counter_increases_after_order(self, authorized_constructor_page):
-        feed_page = FeedPage(authorized_constructor_page.driver)
+        feed_page = authorized_constructor_page.create_page(FeedPage)
         feed_page.open_feed()
         today_before = feed_page.get_today_orders()
 
@@ -35,7 +35,7 @@ class TestOrderFeed:
     def test_new_order_appears_in_progress(self, authorized_constructor_page):
         number = authorized_constructor_page.submit_simple_burger_order()
 
-        feed_page = FeedPage(authorized_constructor_page.driver)
+        feed_page = authorized_constructor_page.create_page(FeedPage)
         feed_page.open_feed()
         feed_page.wait_order_in_progress(number)
 

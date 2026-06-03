@@ -1,11 +1,8 @@
 import allure
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
 
 import data
 from locators.main_locators import MainLocators
 from pages.base_page import BasePage
-from utils.drag_and_drop import drag_and_drop
 
 
 class MainPage(BasePage):
@@ -25,17 +22,9 @@ class MainPage(BasePage):
     def is_constructor_open(self):
         return self.is_visible(MainLocators.BURGER_BUILDER_TITLE)
 
-    def _ingredient_locator(self, name):
-        by, value = MainLocators.INGREDIENT_CARD_BY_NAME
-        return (by, value.format(name))
-
-    def _counter_locator(self, name):
-        by, value = MainLocators.INGREDIENT_COUNTER_BY_NAME
-        return (by, value.format(name))
-
     @allure.step("Кликнуть по ингредиенту «{name}»")
     def open_ingredient_card(self, name):
-        self.click(self._ingredient_locator(name))
+        self.click(MainLocators.ingredient_card(name))
 
     @allure.step("Проверить, что открыто модальное окно ингредиента")
     def is_ingredient_popup_visible(self):
@@ -51,7 +40,7 @@ class MainPage(BasePage):
 
     @allure.step("Получить значение счётчика ингредиента «{name}»")
     def get_ingredient_counter(self, name):
-        counters = self.driver.find_elements(*self._counter_locator(name))
+        counters = self.find_all_now(MainLocators.ingredient_counter(name))
         if not counters:
             return 0
         text = counters[0].text.strip()
@@ -59,40 +48,31 @@ class MainPage(BasePage):
 
     @allure.step("Добавить ингредиент «{name}» в заказ")
     def drag_ingredient_to_burger(self, name):
-        source = self.find_visible(self._ingredient_locator(name))
+        source = self.find_visible(MainLocators.ingredient_card(name))
         target = self.find_present(MainLocators.BURGER_DROP_AREA)
         self.scroll_to_element(source)
-        drag_and_drop(self.driver, source, target)
+        self.drag_and_drop(source, target)
 
     @allure.step("Собрать бургер из булки и начинки")
     def submit_simple_burger_order(self, bun_name=data.BUN_NAME, filling_name=data.FILLING_NAME):
         self.drag_ingredient_to_burger(bun_name)
         self.drag_ingredient_to_burger(filling_name)
         self.place_order()
-        number = self.read_order_number_from_popup1()
+        number = self.read_order_number_from_popup()
         self.close_order_modal()
         return number
 
     @allure.step("Дождаться, что счётчик ингредиента «{name}» станет {expected}")
     def wait_counter_equals(self, name, expected):
-        locator = self._counter_locator(name)
-        self.wait.until(
-            lambda d: any(
-                c.text.strip() == str(expected) for c in d.find_elements(*locator)
-            )
-        )
+        self.wait_any_element_text_equals(MainLocators.ingredient_counter(name), expected)
 
     @allure.step("Нажать «Оформить заказ»")
     def place_order(self):
         self.click(MainLocators.PLACE_ORDER_BUTTON)
 
     @allure.step("Получить номер созданного заказа")
-    def read_order_number_from_popup1(self):
-        element = self.wait.until(
-            EC.visibility_of_element_located(MainLocators.ORDER_NUMBER)
-        )
-        self.wait.until(lambda d: element.text.strip() not in ("", "9999"))
-        return element.text.strip()
+    def read_order_number_from_popup(self):
+        return self.wait_element_text_not_in(MainLocators.ORDER_NUMBER, ("", "9999"))
 
     @allure.step("Закрыть модальное окно заказа")
     def close_order_modal(self):
